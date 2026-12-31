@@ -1,0 +1,45 @@
+name: Build Vivo Y16 Turbo Boost
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Locate Android project
+        run: |
+          echo "Isi repository:"
+          find . -maxdepth 4 -type f | head -100
+          echo "Mencari Gradle:"
+          find . -type f \( -name "settings.gradle" -o -name "settings.gradle.kts" \)
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Build APK
+        run: |
+          FILE=$(find . -type f \( -name "settings.gradle" -o -name "settings.gradle.kts" \) | head -1)
+          if [ -z "$FILE" ]; then
+            echo "ERROR: settings.gradle tidak ditemukan"
+            exit 1
+          fi
+          DIR=$(dirname "$FILE")
+          cd "$DIR"
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Vivo-Y16-Turbo-Boost-APK
+          path: '**/build/outputs/apk/debug/*.apk'
